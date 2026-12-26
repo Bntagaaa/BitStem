@@ -65,7 +65,8 @@ impl StemMixerState {
                 [inst, inst, inst, v]
             }
             StemMode::FourStem => {
-                let any_solo = self.drums.solo || self.bass.solo || self.other.solo || self.vocals.solo;
+                let any_solo =
+                    self.drums.solo || self.bass.solo || self.other.solo || self.vocals.solo;
                 [
                     strip_gain(self.drums, any_solo),
                     strip_gain(self.bass, any_solo),

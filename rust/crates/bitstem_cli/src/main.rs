@@ -39,15 +39,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             })?;
             eprintln!();
 
-            export_stem(&stems.vocals, &out_dir.join("vocals.wav"), ExportFormat::Wav16)?;
+            export_stem(
+                &stems.vocals,
+                &out_dir.join("vocals.wav"),
+                ExportFormat::Wav16,
+            )?;
             export_stem(
                 &stems.instrumental(),
                 &out_dir.join("instrumental.wav"),
                 ExportFormat::Wav16,
             )?;
-            export_stem(&stems.drums, &out_dir.join("drums.wav"), ExportFormat::Wav16)?;
+            export_stem(
+                &stems.drums,
+                &out_dir.join("drums.wav"),
+                ExportFormat::Wav16,
+            )?;
             export_stem(&stems.bass, &out_dir.join("bass.wav"), ExportFormat::Wav16)?;
-            export_stem(&stems.other, &out_dir.join("other.wav"), ExportFormat::Wav16)?;
+            export_stem(
+                &stems.other,
+                &out_dir.join("other.wav"),
+                ExportFormat::Wav16,
+            )?;
             println!("Saved stems to {}", out_dir.display());
         }
         _ => {

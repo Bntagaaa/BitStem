@@ -103,12 +103,19 @@ pub fn decode_to_stereo_44k(path: &Path) -> Result<StemBuffer> {
     }
 }
 
-fn resample_stereo(left: &[f32], right: &[f32], from_rate: u32, to_rate: u32) -> Result<StemBuffer> {
+fn resample_stereo(
+    left: &[f32],
+    right: &[f32],
+    from_rate: u32,
+    to_rate: u32,
+) -> Result<StemBuffer> {
     let chunk_size = 1024usize;
-    let mut resampler = FftFixedIn::<f32>::new(from_rate as usize, to_rate as usize, chunk_size, 2, 2)
-        .map_err(|e| BitStemError::Resample(e.to_string()))?;
+    let mut resampler =
+        FftFixedIn::<f32>::new(from_rate as usize, to_rate as usize, chunk_size, 2, 2)
+            .map_err(|e| BitStemError::Resample(e.to_string()))?;
 
-    let mut out_left = Vec::with_capacity((left.len() as f64 * to_rate as f64 / from_rate as f64) as usize + 1024);
+    let mut out_left =
+        Vec::with_capacity((left.len() as f64 * to_rate as f64 / from_rate as f64) as usize + 1024);
     let mut out_right = Vec::with_capacity(out_left.capacity());
 
     let mut pos = 0usize;

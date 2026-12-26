@@ -325,7 +325,9 @@ pub async fn resolve_audio_stream(video_id: &str) -> Result<ResolvedStream> {
             .header("User-Agent", pc.user_agent)
             .json(&body);
         if let Some(origin) = pc.origin {
-            req = req.header("Origin", origin).header("Referer", format!("{origin}/"));
+            req = req
+                .header("Origin", origin)
+                .header("Referer", format!("{origin}/"));
         }
 
         let Ok(resp) = req.send().await else {
@@ -367,12 +369,7 @@ fn pick_best_audio(json: &serde_json::Value, client: &PlayerClient) -> Option<Re
             .get("contentLength")
             .and_then(|v| v.as_str())
             .and_then(|s| s.parse::<u64>().ok());
-        let extension = if mime.contains("webm") {
-            "webm"
-        } else {
-            "m4a"
-        }
-        .to_string();
+        let extension = if mime.contains("webm") { "webm" } else { "m4a" }.to_string();
 
         let stream = ResolvedStream {
             url: url.to_string(),
@@ -413,7 +410,10 @@ where
     let target = dest_dir.join(format!("{video_id}.{}", stream.extension));
     let part = dest_dir.join(format!(".{video_id}.{}.part", stream.extension));
 
-    let mut downloaded = tokio::fs::metadata(&part).await.map(|m| m.len()).unwrap_or(0);
+    let mut downloaded = tokio::fs::metadata(&part)
+        .await
+        .map(|m| m.len())
+        .unwrap_or(0);
     let mut file = tokio::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -487,7 +487,10 @@ mod tests {
 
     #[test]
     fn extracts_video_id_from_all_youtube_formats() {
-        assert_eq!(extract_video_id("dQw4w9WgXcQ").as_deref(), Some("dQw4w9WgXcQ"));
+        assert_eq!(
+            extract_video_id("dQw4w9WgXcQ").as_deref(),
+            Some("dQw4w9WgXcQ")
+        );
         assert_eq!(
             extract_video_id("https://www.youtube.com/watch?v=dQw4w9WgXcQ").as_deref(),
             Some("dQw4w9WgXcQ")
@@ -509,10 +512,14 @@ mod tests {
 
     #[test]
     fn selects_player_client_from_stream_url() {
-        let vr = PlayerClient::for_stream_url("https://rr1---sn.googlevideo.com/videoplayback?c=ANDROID_VR&cver=1.65.10");
+        let vr = PlayerClient::for_stream_url(
+            "https://rr1---sn.googlevideo.com/videoplayback?c=ANDROID_VR&cver=1.65.10",
+        );
         assert_eq!(vr.client_name, "ANDROID_VR");
 
-        let web = PlayerClient::for_stream_url("https://rr1---sn.googlevideo.com/videoplayback?c=WEB_REMIX");
+        let web = PlayerClient::for_stream_url(
+            "https://rr1---sn.googlevideo.com/videoplayback?c=WEB_REMIX",
+        );
         assert_eq!(web.client_name, "WEB_REMIX");
         assert_eq!(web.origin, Some(MUSIC_ORIGIN));
     }

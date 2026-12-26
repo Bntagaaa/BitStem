@@ -63,7 +63,8 @@ impl SeparatedStems {
         let mut left = vec![0.0f32; len];
         let mut right = vec![0.0f32; len];
         for i in 0..len {
-            left[i] = (self.drums.left[i] + self.bass.left[i] + self.other.left[i]).clamp(-1.0, 1.0);
+            left[i] =
+                (self.drums.left[i] + self.bass.left[i] + self.other.left[i]).clamp(-1.0, 1.0);
             right[i] =
                 (self.drums.right[i] + self.bass.right[i] + self.other.right[i]).clamp(-1.0, 1.0);
         }
@@ -404,7 +405,9 @@ mod tests {
         };
 
         let left: Vec<f32> = (0..len)
-            .map(|i| (2.0 * std::f32::consts::PI * 440.0 * i as f32 / SAMPLE_RATE as f32).sin() * 0.5)
+            .map(|i| {
+                (2.0 * std::f32::consts::PI * 440.0 * i as f32 / SAMPLE_RATE as f32).sin() * 0.5
+            })
             .collect();
         let right = left.clone();
 
