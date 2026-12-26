@@ -151,7 +151,7 @@ fn decode_via_ffmpeg(path: &Path) -> Result<StemBuffer> {
     let mut left = Vec::with_capacity(frames);
     let mut right = Vec::with_capacity(frames);
 
-    for chunk in bytes.chunks_exact(8) {
+    for chunk in bytes.as_chunks::<8>().0 {
         let l = f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
         let r = f32::from_le_bytes([chunk[4], chunk[5], chunk[6], chunk[7]]);
         left.push(l);
