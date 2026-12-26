@@ -31,7 +31,19 @@ pub enum ExportFormat {
 }
 
 /// Decodes any supported audio file into planar 44.1 kHz stereo `f32`.
+///
+/// Uses pure-Rust `symphonia` first and falls back to desktop `ffmpeg` for
+/// codecs/containers like Opus inside `.webm`.
 pub fn decode_to_stereo_44k(path: &Path) -> Result<StemBuffer> {
+    match decode_with_symphonia(path) {
+        Ok(buf) => Ok(buf),
+        Err(symphonia_err) => decode_via_ffmpeg(path).map_err(|ffmpeg_err| {
+            BitStemError::Decode(format!("{symphonia_err}; ffmpeg fallback: {ffmpeg_err}"))
+        }),
+    }
+}
+
+fn decode_with_symphonia(path: &Path) -> Result<StemBuffer> {
     let file = File::open(path)?;
     let mss = MediaSourceStream::new(Box::new(file), Default::default());
 
@@ -101,6 +113,52 @@ pub fn decode_to_stereo_44k(path: &Path) -> Result<StemBuffer> {
     } else {
         resample_stereo(&left, &right, src_rate, SAMPLE_RATE)
     }
+}
+
+fn decode_via_ffmpeg(path: &Path) -> Result<StemBuffer> {
+    let output = std::process::Command::new("ffmpeg")
+        .args([
+            "-v",
+            "error",
+            "-i",
+            &path.to_string_lossy(),
+            "-f",
+            "f32le",
+            "-ac",
+            "2",
+            "-ar",
+            &SAMPLE_RATE.to_string(),
+            "pipe:1",
+        ])
+        .output()
+        .map_err(|e| BitStemError::Decode(format!("ffmpeg unavailable: {e}")))?;
+
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(BitStemError::Decode(format!(
+            "ffmpeg exited with {}: {}",
+            output.status,
+            stderr.trim()
+        )));
+    }
+
+    let bytes = output.stdout;
+    if bytes.len() < 8 {
+        return Err(BitStemError::Decode("ffmpeg returned empty audio".into()));
+    }
+
+    let frames = bytes.len() / 8;
+    let mut left = Vec::with_capacity(frames);
+    let mut right = Vec::with_capacity(frames);
+
+    for chunk in bytes.chunks_exact(8) {
+        let l = f32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
+        let r = f32::from_le_bytes([chunk[4], chunk[5], chunk[6], chunk[7]]);
+        left.push(l);
+        right.push(r);
+    }
+
+    Ok(StemBuffer { left, right })
 }
 
 fn resample_stereo(

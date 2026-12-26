@@ -111,9 +111,20 @@ class QueueScreen extends StatelessWidget {
                     backgroundColor: StudioTheme.border,
                     color: job.stage == JobStage.done
                         ? StudioTheme.success
-                        : StudioTheme.instrumental,
+                        : job.stage == JobStage.error
+                            ? StudioTheme.danger
+                            : StudioTheme.instrumental,
                   ),
                 ),
+                if (job.stage == JobStage.error && job.error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    job.error!,
+                    style: const TextStyle(fontSize: 12, color: StudioTheme.danger),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -126,8 +137,16 @@ class QueueScreen extends StatelessWidget {
                         child: const Text('Cancel'),
                       ),
                     TextButton(
-                      onPressed: () => controller.openInMixer(job.id),
-                      child: const Text('Open in Mixer'),
+                      onPressed: job.stage == JobStage.done
+                          ? () => controller.openInMixer(job.id)
+                          : null,
+                      child: Text(
+                        job.stage == JobStage.done
+                            ? 'Open in Mixer'
+                            : job.stage == JobStage.error
+                                ? 'Failed'
+                                : 'Processing...',
+                      ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete_outline_rounded, size: 19),

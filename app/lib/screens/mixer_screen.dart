@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../models/stem_models.dart';
@@ -78,11 +81,18 @@ class MixerScreen extends StatelessWidget {
                   backgroundColor: StudioTheme.surface,
                   builder: (_) => ExportSheet(
                     stemMode: c.stemMode,
-                    onExport: (format, target) {
+                    onExport: (format, target) async {
+                      final defaultDir =
+                          '${Platform.environment['HOME'] ?? '.'}/Music/BitStem';
+                      final selected = await getDirectoryPath() ?? defaultDir;
+                      final msg = await c.exportActiveJob(
+                        format: format,
+                        target: target,
+                        outDir: selected,
+                      );
+                      if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Export queued: ${format.name} (${target.name})'),
-                        ),
+                        SnackBar(content: Text(msg)),
                       );
                     },
                   ),

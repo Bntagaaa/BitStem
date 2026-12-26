@@ -10,9 +10,10 @@ name = "bitstem_core"
 crate-type = ["rlib", "cdylib", "staticlib"]
 
 [features]
-default = ["onnx", "network"]
+default = ["onnx", "network", "audio-playback"]
 onnx = ["dep:ort"]
 network = ["dep:reqwest", "dep:futures-util"]
+audio-playback = ["dep:cpal"]
 mp3 = []
 
 [dependencies]
@@ -33,3 +34,4 @@ log.workspace = true
 ort = { workspace = true, optional = true }
 reqwest = { workspace = true, optional = true }
 futures-util = { workspace = true, optional = true }
+cpal = { workspace = true, optional = true }
