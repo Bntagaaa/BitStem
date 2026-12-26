@@ -1,0 +1,166 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+      - name: Build Rust
+        working-directory: rust
+        run: cargo build --release -p bitstem_core -p bitstem_cli
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build Flutter Linux
+        working-directory: app
+        run: |
+          flutter create . --project-name bitstem --org com.bitchord --platforms=linux
+          flutter pub get
+          flutter build linux --release
+      - name: Package Linux bundle
+        run: |
+          cp rust/target/release/libbitstem_core.so app/build/linux/x64/release/bundle/lib/
+          cp rust/target/release/bitstem_cli app/build/linux/x64/release/bundle/
+          tar -czf BitStem-linux-x86_64.tar.gz -C app/build/linux/x64/release/bundle .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BitStem-linux-x86_64
+          path: BitStem-linux-x86_64.tar.gz
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+      - name: Build Rust
+        working-directory: rust
+        run: cargo build --release -p bitstem_core -p bitstem_cli
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build Flutter Windows
+        working-directory: app
+        run: |
+          flutter create . --project-name bitstem --org com.bitchord --platforms=windows
+          flutter pub get
+          flutter build windows --release
+      - name: Package Windows bundle
+        shell: pwsh
+        run: |
+          Copy-Item rust/target/release/bitstem_core.dll app/build/windows/x64/runner/Release/
+          Copy-Item rust/target/release/bitstem_cli.exe app/build/windows/x64/runner/Release/
+          Compress-Archive -Path app/build/windows/x64/runner/Release/* -DestinationPath BitStem-windows-x86_64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BitStem-windows-x86_64
+          path: BitStem-windows-x86_64.zip
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+      - name: Build Rust
+        working-directory: rust
+        run: cargo build --release -p bitstem_core -p bitstem_cli
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build Flutter macOS
+        working-directory: app
+        run: |
+          flutter create . --project-name bitstem --org com.bitchord --platforms=macos
+          flutter pub get
+          flutter build macos --release
+      - name: Package macOS bundle
+        run: |
+          zip -r BitStem-macos.zip app/build/macos/Build/Products/Release/bitstem.app rust/target/release/libbitstem_core.dylib rust/target/release/bitstem_cli
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BitStem-macos
+          path: BitStem-macos.zip
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build Flutter Android APK
+        working-directory: app
+        run: |
+          flutter create . --project-name bitstem --org com.bitchord --platforms=android
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64
+          cp build/app/outputs/flutter-apk/app-release.apk ../BitStem-android-arm64.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BitStem-android-arm64
+          path: BitStem-android-arm64.apk
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build unsigned iOS app
+        working-directory: app
+        run: |
+          flutter create . --project-name bitstem --org com.bitchord --platforms=ios
+          flutter pub get
+          flutter build ios --release --no-codesign
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r ../BitStem-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BitStem-ios-unsigned
+          path: BitStem-ios-unsigned.ipa
+
+  publish-release:
+    needs: [build-linux, build-windows, build-macos, build-android, build-ios]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/*

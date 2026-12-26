@@ -1,0 +1,35 @@
+[package]
+name = "bitstem_core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Native Rust SCNet stem separation, InnerTube downloader, and audio I/O core for BitStem"
+
+[lib]
+name = "bitstem_core"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[features]
+default = ["onnx", "network"]
+onnx = ["dep:ort"]
+network = ["dep:reqwest", "dep:futures-util"]
+mp3 = []
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+sha2.workspace = true
+hex.workspace = true
+dirs.workspace = true
+symphonia.workspace = true
+rubato.workspace = true
+hound.workspace = true
+flacenc.workspace = true
+url.workspace = true
+log.workspace = true
+
+ort = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true }

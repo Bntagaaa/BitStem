@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/bitstem_core",
+    "crates/bitstem_cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["BitStem Contributors"]
+
+[workspace.dependencies]
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "fs", "io-util", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
+futures-util = "0.3"
+sha2 = "0.10"
+hex = "0.4"
+dirs = "6"
+ort = { version = "2.0.0-rc.10", default-features = false, features = ["std", "ndarray", "download-binaries"] }
+symphonia = { version = "0.5", features = ["mp3", "wav", "flac", "aac", "isomp4", "ogg", "vorbis", "mkv", "pcm"] }
+rubato = "0.16"
+hound = "3.5"
+flacenc = "0.5"
+url = "2"
+log = "0.4"
