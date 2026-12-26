@@ -24,7 +24,7 @@ class _ImportScreenState extends State<ImportScreen> {
   }
 
   Future<void> _pickLocalFiles() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       allowMultiple: true,
       type: FileType.custom,
       allowedExtensions: const ['mp3', 'wav', 'flac', 'm4a', 'ogg', 'webm', 'aac'],
