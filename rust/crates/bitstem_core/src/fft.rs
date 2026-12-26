@@ -27,7 +27,7 @@ fn tables() -> &'static TwiddleTables {
 
         let mut reversed = vec![0usize; FFT_SIZE];
         let mut j = 0usize;
-        for (i, slot) in reversed.iter_mut().enumerate().skip(1) {
+        for slot in reversed.iter_mut().skip(1) {
             let mut bit = FFT_SIZE >> 1;
             while j & bit != 0 {
                 j ^= bit;

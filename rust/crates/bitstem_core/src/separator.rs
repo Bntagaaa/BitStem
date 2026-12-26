@@ -281,7 +281,10 @@ impl StemSeparator {
     /// Loads `stems_scnet_q8.onnx` from disk.
     #[cfg(feature = "onnx")]
     pub fn load(model_path: &Path, threads: usize) -> Result<Self> {
-        let session = ort::session::Session::builder()
+        let env = ort::init()
+            .build()
+            .map_err(|e| BitStemError::Inference(e.to_string()))?;
+        let session = ort::session::Session::builder(&env)
             .map_err(|e| BitStemError::Inference(e.to_string()))?
             .with_intra_threads(threads.max(1))
             .map_err(|e| BitStemError::Inference(e.to_string()))?
@@ -363,16 +366,9 @@ impl StemSeparator {
         let input_tensor = ort::value::Tensor::from_array((shape, spec.data))
             .map_err(|e| BitStemError::Inference(e.to_string()))?;
 
-        let input_name = self
-            .session
-            .inputs
-            .first()
-            .map(|i| i.name.clone())
-            .ok_or_else(|| BitStemError::Inference("Model has no input tensor".into()))?;
-
         let outputs = self
             .session
-            .run(ort::inputs![input_name => input_tensor])
+            .run(ort::inputs![input_tensor])
             .map_err(|e| BitStemError::Inference(e.to_string()))?;
 
         let (_out_shape, out_data) = outputs[0]
