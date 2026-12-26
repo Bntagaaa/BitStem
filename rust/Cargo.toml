@@ -21,7 +21,7 @@ futures-util = "0.3"
 sha2 = "0.10"
 hex = "0.4"
 dirs = "6"
-ort = { version = "2.0.0-rc.10", default-features = false, features = ["std", "ndarray", "download-binaries"] }
+ort = { version = "2.0.0-rc.10", default-features = false, features = ["std", "ndarray", "download-binaries", "tls-rustls"] }
 symphonia = { version = "0.5", features = ["mp3", "wav", "flac", "aac", "isomp4", "ogg", "vorbis", "mkv", "pcm"] }
 rubato = "0.16"
 hound = "3.5"

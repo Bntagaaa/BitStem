@@ -163,24 +163,27 @@ class _SidebarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      child: ListTile(
-        dense: true,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        selected: selected,
-        selectedTileColor: StudioTheme.instrumental.withValues(alpha: 0.14),
-        leading: Icon(
-          icon,
-          color: selected ? StudioTheme.instrumental : StudioTheme.textSecondary,
-          size: 20,
-        ),
-        title: Text(
-          label,
-          style: TextStyle(
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? StudioTheme.textPrimary : StudioTheme.textSecondary,
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          dense: true,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          selected: selected,
+          selectedTileColor: StudioTheme.instrumental.withValues(alpha: 0.14),
+          leading: Icon(
+            icon,
+            color: selected ? StudioTheme.instrumental : StudioTheme.textSecondary,
+            size: 20,
           ),
+          title: Text(
+            label,
+            style: TextStyle(
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected ? StudioTheme.textPrimary : StudioTheme.textSecondary,
+            ),
+          ),
+          onTap: onTap,
         ),
-        onTap: onTap,
       ),
     );
   }
