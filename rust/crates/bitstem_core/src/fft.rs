@@ -49,8 +49,7 @@ pub fn transform(re: &mut [f32], im: &mut [f32], inverse: bool) {
     debug_assert_eq!(im.len(), FFT_SIZE);
 
     let t = tables();
-    for i in 0..FFT_SIZE {
-        let j = t.reversed[i];
+    for (i, &j) in t.reversed.iter().enumerate() {
         if i < j {
             re.swap(i, j);
             im.swap(i, j);

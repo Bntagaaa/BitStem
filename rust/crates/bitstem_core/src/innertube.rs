@@ -136,10 +136,11 @@ pub fn extract_video_id(input: &str) -> Option<String> {
             }
         }
         let segs: Vec<&str> = parsed.path_segments()?.collect();
-        if segs.len() >= 2 && matches!(segs[0], "shorts" | "embed" | "live" | "v") {
-            if is_valid_video_id(segs[1]) {
-                return Some(segs[1].to_string());
-            }
+        if segs.len() >= 2
+            && matches!(segs[0], "shorts" | "embed" | "live" | "v")
+            && is_valid_video_id(segs[1])
+        {
+            return Some(segs[1].to_string());
         }
     }
 

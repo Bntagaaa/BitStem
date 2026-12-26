@@ -177,13 +177,13 @@ pub fn shares_from_output(out: &[f32], mean: f32, std: f32, frames: usize) -> St
         for bin in 0..BINS {
             for frame in 0..frames {
                 let mut total = 0.0f32;
-                for stem in 0..STEMS {
+                for (stem, slot) in power.iter_mut().enumerate() {
                     let re_idx = ((stem * 4 + 2 * channel) * BINS + bin) * FRAMES + frame;
                     let im_idx = ((stem * 4 + 2 * channel + 1) * BINS + bin) * FRAMES + frame;
                     let re = out[re_idx] * std + mean;
                     let im = out[im_idx] * std + mean;
-                    power[stem] = re * re + im * im;
-                    total += power[stem];
+                    *slot = re * re + im * im;
+                    total += *slot;
                 }
                 for (stem, &p) in power.iter().enumerate() {
                     let share = if total > 0.0 { p / total } else { 0.25 };
