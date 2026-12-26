@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../models/stem_models.dart';
@@ -24,16 +24,14 @@ class _ImportScreenState extends State<ImportScreen> {
   }
 
   Future<void> _pickLocalFiles() async {
-    final result = await FilePicker.pickFiles(
-      allowMultiple: true,
-      type: FileType.custom,
-      allowedExtensions: const ['mp3', 'wav', 'flac', 'm4a', 'ogg', 'webm', 'aac'],
+    const audioGroup = XTypeGroup(
+      label: 'Audio',
+      extensions: ['mp3', 'wav', 'flac', 'm4a', 'ogg', 'webm', 'aac'],
+      mimeTypes: ['audio/*'],
     );
-    if (result == null) return;
-    final picked = result.files
-        .where((f) => f.path != null)
-        .map((f) => (name: f.name, path: f.path!))
-        .toList();
+    final files = await openFiles(acceptedTypeGroups: const [audioGroup]);
+    if (files.isEmpty) return;
+    final picked = files.map((f) => (name: f.name, path: f.path)).toList();
     widget.controller.enqueueLocalFiles(picked);
   }
 
