@@ -204,7 +204,15 @@ fn open_output_stream(
         cpal::SampleFormat::F32 => device.build_output_stream(
             &config,
             move |data: &mut [f32], _| {
-                fill_buffer(data, channels, step, &playing, &sample_pos_bits, &gains, &stems);
+                fill_buffer(
+                    data,
+                    channels,
+                    step,
+                    &playing,
+                    &sample_pos_bits,
+                    &gains,
+                    &stems,
+                );
             },
             err_fn,
             None,

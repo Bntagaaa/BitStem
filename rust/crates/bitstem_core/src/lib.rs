@@ -93,10 +93,7 @@ unsafe fn read_c_str<'a>(ptr: *const c_char) -> Option<&'a str> {
 }
 
 fn sanitize_filename(name: &str) -> String {
-    let base = name
-        .rsplit_once('.')
-        .map(|(stem, _)| stem)
-        .unwrap_or(name);
+    let base = name.rsplit_once('.').map(|(stem, _)| stem).unwrap_or(name);
     let cleaned: String = base
         .chars()
         .map(|c| {
