@@ -5,12 +5,26 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      target:
+        description: Platform to build
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - linux
+          - windows
+          - macos
+          - android
+          - ios
 
 permissions:
   contents: write
 
 jobs:
   build-linux:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'linux'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,7 +50,7 @@ jobs:
           flutter build linux --release
       - name: Package Linux bundle
         run: |
-          cp rust/target/release/libbitstem_core.so app/build/linux/x64/release/bundle/lib/
+          cp -a rust/target/release/*.so* app/build/linux/x64/release/bundle/lib/ 2>/dev/null || true
           cp rust/target/release/bitstem_cli app/build/linux/x64/release/bundle/
           tar -czf BitStem-linux-x86_64.tar.gz -C app/build/linux/x64/release/bundle .
       - uses: actions/upload-artifact@v4
@@ -45,6 +59,7 @@ jobs:
           path: BitStem-linux-x86_64.tar.gz
 
   build-windows:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'windows'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -77,6 +92,7 @@ jobs:
           path: BitStem-windows-x86_64.zip
 
   build-macos:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'macos'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -106,6 +122,7 @@ jobs:
           path: BitStem-macos.zip
 
   build-android:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'android'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -130,6 +147,7 @@ jobs:
           path: BitStem-android-arm64.apk
 
   build-ios:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'ios'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
